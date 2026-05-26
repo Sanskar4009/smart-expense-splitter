@@ -1,0 +1,116 @@
+{% extends "layout_app.html" %}
+
+{% block page_title %}Profile & Settings{% endblock %}
+
+{% block content %}
+  <div class="grid grid-2">
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Profile</div>
+          <div class="panel-subtitle">Account details & preferences</div>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <form class="form-grid" method="POST" action="{{ url_for('settings_save') }}" data-loading="true">
+          <label class="field">
+            <span>Display Name</span>
+            <input name="display_name" type="text" value="{{ display_name }}" required />
+          </label>
+
+          <label class="field">
+            <span>Theme</span>
+            <select name="theme_preference" required>
+              <option value="light" {% if theme == 'light' %}selected{% endif %}>Light</option>
+              <option value="dark" {% if theme == 'dark' %}selected{% endif %}>Dark</option>
+            </select>
+          </label>
+
+          <div class="field full">
+            <span>Notifications</span>
+            <label class="toggle-row">
+              <input type="checkbox" name="notifications_enabled" value="1" {% if notifications_enabled == 1 %}checked{% endif %} />
+              <span>Enable toast notifications for key actions</span>
+            </label>
+          </div>
+
+          <div class="form-actions full">
+            <button class="btn btn-primary" type="submit">
+              <i class="fa-solid fa-floppy-disk"></i> Save Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Smart Tips</div>
+          <div class="panel-subtitle">Make your splits cleaner</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="tips">
+          <div class="tip">
+            <i class="fa-solid fa-bolt tip-icon"></i>
+            <div>
+              <div class="tip-title">Optimize after multiple expenses</div>
+              <div class="muted">The optimizer nets active debts to reduce redundant transfers.</div>
+            </div>
+          </div>
+          <div class="tip">
+            <i class="fa-solid fa-shield-halved tip-icon"></i>
+            <div>
+              <div class="tip-title">Custom splits are validated</div>
+              <div class="muted">Shares must sum to the total amount to keep balances accurate.</div>
+            </div>
+          </div>
+          <div class="tip">
+            <i class="fa-solid fa-file-export tip-icon"></i>
+            <div>
+              <div class="tip-title">Export for reporting</div>
+              <div class="muted">Transaction history can be exported to PDF from the Transactions page.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-glass mt-18">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Danger Zone</div>
+        <div class="panel-subtitle">Clear all your group data in one click.</div>
+      </div>
+      <div class="chip chip-subtle">
+        <i class="fa-solid fa-triangle-exclamation"></i> Destructive
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="empty-state" style="border-style: solid;">
+        <div class="empty-icon" style="background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.25); color: var(--danger);">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:900;">Clear all data</div>
+          <div class="muted" style="margin-top:6px;">
+            This will delete all members, expenses, and transactions for your account. Your login remains.
+          </div>
+        </div>
+        <form
+          method="POST"
+          action="{{ url_for('clear_user_data') }}"
+          data-confirm="Do you want to clear ALL members, expenses, and transactions? This cannot be undone."
+        >
+          <button class="btn btn-danger" type="submit">
+            <i class="fa-solid fa-broom"></i> Clear
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

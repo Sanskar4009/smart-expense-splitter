@@ -1,0 +1,199 @@
+{% extends "layout_app.html" %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+  <div class="grid grid-3">
+    <div class="stat-card hover-float">
+      <div class="stat-icon stat-grad-1">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value">₹ {{ total_expenses }}</div>
+        <div class="stat-hint">All recorded expenses</div>
+      </div>
+    </div>
+
+    <div class="stat-card hover-float">
+      <div class="stat-icon stat-grad-2">
+        <i class="fa-solid fa-users"></i>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">Total Members</div>
+        <div class="stat-value">{{ total_members }}</div>
+        <div class="stat-hint">Your group size</div>
+      </div>
+    </div>
+
+    <div class="stat-card hover-float">
+      <div class="stat-icon stat-grad-3">
+        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">Pending Balances</div>
+        <div class="stat-value">{{ pending_balances|length }}</div>
+        <div class="stat-hint">Open debts (not optimized)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-glass mt-18">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Quick Actions</div>
+        <div class="panel-subtitle">Common actions for faster resets and demos</div>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="empty-state" style="border-style: solid;">
+        <div class="empty-icon" style="background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.25); color: var(--danger);">
+          <i class="fa-solid fa-broom"></i>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:900;">Clear all group data</div>
+          <div class="muted" style="margin-top:6px;">
+            Deletes all members, expenses and transactions (your login remains).
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('clear_user_data') }}"
+              data-confirm="Do you want to clear ALL members, expenses, and transactions? This cannot be undone.">
+          <button class="btn btn-danger" type="submit">
+            Clear
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-2 mt-18">
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Pending Balance Overview</div>
+          <div class="panel-subtitle">Who owes & who will receive</div>
+        </div>
+        <div class="chip">
+          <i class="fa-solid fa-bolt"></i> Live
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="chart-wrap">
+          <canvas id="pendingChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Recent Activity</div>
+          <div class="panel-subtitle">Latest settlement and debt events</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Type</th>
+                <th class="right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if recent_transactions|length == 0 %}
+                <tr><td colspan="5" class="muted">No transactions yet. Add an expense to begin.</td></tr>
+              {% endif %}
+              {% for t in recent_transactions %}
+                <tr>
+                  <td>{{ t.created_at[:10] }}</td>
+                  <td>{{ t.from_name }}</td>
+                  <td>{{ t.to_name }}</td>
+                  <td>
+                    {% if t.tx_type == 'debt' %} <span class="badge badge-warn">Debt</span>
+                    {% else %} <span class="badge badge-ok">Optimized</span>
+                    {% endif %}
+                  </td>
+                  <td class="right">₹ {{ '%.2f'|format(t.amount) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-footer">
+          <a class="btn btn-ghost" href="{{ url_for('transactions_page') }}">
+            View all transactions
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      const pending = {{ pending_balances | tojson }};
+      const labels = pending.map(p => p.name);
+      const values = pending.map(p => p.balance);
+
+      const canvas = document.getElementById("pendingChart");
+      if (!canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      const positives = values.map(v => v > 0 ? v : 0);
+      const negatives = values.map(v => v < 0 ? Math.abs(v) : 0);
+
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Owes (negative)",
+              data: negatives,
+              backgroundColor: "rgba(255, 99, 132, 0.35)",
+              borderColor: "rgba(255, 99, 132, 0.9)",
+              borderWidth: 1,
+            },
+            {
+              label: "Receives (positive)",
+              data: positives,
+              backgroundColor: "rgba(53, 162, 235, 0.35)",
+              borderColor: "rgba(53, 162, 235, 0.9)",
+              borderWidth: 1,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: "#9aa7b2" } },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const v = ctx.raw;
+                  return `${ctx.dataset.label}: ₹ ${Number(v).toFixed(2)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#9aa7b2", maxRotation: 0 } },
+            y: {
+              ticks: { color: "#9aa7b2", callback: (v) => `₹ ${v}` },
+              grid: { color: "rgba(255,255,255,0.06)" }
+            }
+          }
+        }
+      });
+    })();
+  </script>
+{% endblock %}
+

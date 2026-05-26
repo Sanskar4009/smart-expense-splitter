@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Expense Splitter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/animations.css" />
+    <link rel="stylesheet" href="/static/css/responsive.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  </head>
+  <body class="public-body theme-light">
+    <div class="splash-wrap">
+      <div class="splash-glass">
+        <div class="splash-logo">
+          <div class="logo-orb"></div>
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <h2 class="splash-title">Smart Expense Splitter</h2>
+        <p class="splash-subtitle">Optimizing cash flow with graph + greedy.</p>
+        <div class="splash-progress">
+          <div class="bar"></div>
+        </div>
+        <div class="splash-hint">Please wait…</div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <div id="loadingOverlay" class="loading-overlay hidden" aria-hidden="true">
+      <div class="spinner" role="status"></div>
+      <div class="loading-text">Working…</div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+      // Redirect after splash based on auth status.
+      window.addEventListener("DOMContentLoaded", async () => {
+        try {
+          const r = await fetch("/api/session", { method: "GET" });
+          const data = await r.json();
+          const target = data.loggedIn ? "/dashboard" : "/login";
+          window.location.href = target;
+        } catch (e) {
+          showToast("error", "Could not reach server. Retrying…");
+          setTimeout(() => (window.location.href = "/login"), 1000);
+        }
+      });
+    </script>
+  </body>
+</html>
+

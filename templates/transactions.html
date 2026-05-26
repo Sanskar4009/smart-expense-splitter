@@ -1,0 +1,124 @@
+{% extends "layout_app.html" %}
+
+{% block page_title %}Transaction History{% endblock %}
+
+{% block content %}
+  <div class="panel panel-glass">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Transaction History</div>
+        <div class="panel-subtitle">Search, filter and export to PDF.</div>
+      </div>
+      <div class="chip chip-subtle">
+        <i class="fa-solid fa-file-pdf"></i> Export ready
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <form class="filters" method="GET" action="{{ url_for('transactions_page') }}">
+        <div class="filters-row">
+          <label class="field">
+            <span>Search</span>
+            <input name="q" type="text" placeholder="From/To member name" value="{{ query or '' }}" />
+          </label>
+
+          <label class="field">
+            <span>Type</span>
+            <select name="tx_type">
+              <option value="all" {% if tx_type == 'all' %}selected{% endif %}>All</option>
+              <option value="debt" {% if tx_type == 'debt' %}selected{% endif %}>Debt</option>
+              <option value="optimized" {% if tx_type == 'optimized' %}selected{% endif %}>Optimized</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Date From</span>
+            <input name="date_from" type="date" value="{{ date_from or '' }}" />
+          </label>
+
+          <label class="field">
+            <span>Date To</span>
+            <input name="date_to" type="date" value="{{ date_to or '' }}" />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-magnifying-glass"></i> Apply
+          </button>
+
+          <a
+            class="btn btn-ghost"
+            href="{{ url_for('export_transactions_pdf', q=query, tx_type=tx_type, date_from=date_from, date_to=date_to) }}"
+            data-loading-link="true"
+          >
+            <i class="fa-solid fa-file-export"></i> Export PDF
+          </a>
+
+          <a class="btn btn-ghost" href="{{ url_for('transactions_page') }}">
+            Reset
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel panel-glass mt-18">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Transactions</div>
+        <div class="panel-subtitle">Latest first.</div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      {% if transactions|length == 0 %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="fa-solid fa-filter-circle-xmark"></i></div>
+          <div>No results. Try adjusting filters.</div>
+        </div>
+      {% else %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Type</th>
+                <th>Context</th>
+                <th class="right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in transactions %}
+                <tr>
+                  <td>{{ t.created_at[:10] }}</td>
+                  <td>{{ t.from_name }}</td>
+                  <td>{{ t.to_name }}</td>
+                  <td>
+                    {% if t.tx_type == 'debt' %}
+                      <span class="badge badge-warn">Debt</span>
+                    {% else %}
+                      <span class="badge badge-ok">Optimized</span>
+                    {% endif %}
+                    {% if t.is_active == 1 %}
+                      <span class="badge badge-info">Open</span>
+                    {% else %}
+                      <span class="badge badge-muted">Settled</span>
+                    {% endif %}
+                  </td>
+                  <td class="muted">
+                    {{ t.expense_title if t.expense_title else '—' }}
+                  </td>
+                  <td class="right">₹ {{ '%.2f'|format(t.amount) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+

@@ -1,0 +1,46 @@
+{% extends "layout_public.html" %}
+
+{% block content %}
+  <div class="auth">
+    <div class="auth-header">
+      <div class="auth-icon auth-icon-grad">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <h2>Create Account</h2>
+      <p>Get started with members, expenses and optimized transfers.</p>
+    </div>
+
+    <form class="auth-form" method="POST" action="{{ url_for('signup_post') }}">
+      <label class="field">
+        <span>Display name</span>
+        <input name="display_name" type="text" placeholder="Your name" required />
+      </label>
+
+      <label class="field">
+        <span>Email</span>
+        <input name="email" type="email" placeholder="you@company.com" required />
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input name="password" type="password" placeholder="At least 6 characters" required />
+      </label>
+
+      <label class="field">
+        <span>Confirm password</span>
+        <input name="confirm_password" type="password" placeholder="Repeat password" required />
+      </label>
+
+      <button class="btn btn-primary" type="submit" data-loading>
+        <i class="fa-solid fa-sparkles"></i>
+        Create account
+      </button>
+
+      <div class="auth-footer">
+        <span>Already have an account?</span>
+        <a href="{{ url_for('login') }}">Login</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

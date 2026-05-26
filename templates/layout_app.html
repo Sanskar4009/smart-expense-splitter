@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Expense Splitter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/animations.css" />
+    <link rel="stylesheet" href="/static/css/responsive.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    {% block head_extra %}{% endblock %}
+  </head>
+
+  <body class="{{ 'theme-dark' if theme == 'dark' else 'theme-light' }}">
+    <div id="appShell" class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand brand-small">
+            <div class="brand-badge">
+              <i class="fa-solid fa-split"></i>
+            </div>
+            <div class="brand-text">
+              <div class="brand-name">Smart Splitter</div>
+              <div class="brand-tag">Cash Flow</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a class="nav-link" href="{{ url_for('dashboard') }}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('expenses_page') }}">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Add Expense</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('members_page') }}">
+            <i class="fa-solid fa-user-group"></i>
+            <span>Members</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('transactions_page') }}">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Transactions</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('analytics_page') }}">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Analytics</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('optimization_page') }}">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>Optimization</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('settings_page') }}">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <form
+            method="POST"
+            action="{{ url_for('clear_user_data') }}"
+            class="sidebar-clear-form"
+            data-confirm="Clear ALL members, expenses and transactions? Your login stays. This cannot be undone."
+          >
+            <button class="nav-link nav-clear-btn" type="submit">
+              <i class="fa-solid fa-broom"></i>
+              <span>Clear All Data</span>
+            </button>
+          </form>
+          <a class="nav-link danger" href="{{ url_for('logout') }}">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+
+        <button id="sidebarCollapseBtn" class="sidebar-collapse" type="button" aria-label="Collapse sidebar">
+          <i class="fa-solid fa-angles-left"></i>
+        </button>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="mobileSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="topbar-title">
+              <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+              <p class="page-subtitle">Premium fintech dashboard • v2-clear • glass UI</p>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <form
+              method="POST"
+              action="{{ url_for('clear_user_data') }}"
+              class="topbar-clear-form"
+              data-confirm="Clear ALL members, expenses and transactions? This cannot be undone."
+            >
+              <button class="btn btn-danger btn-sm" type="submit" title="Clear all group data">
+                <i class="fa-solid fa-broom"></i>
+                <span class="topbar-clear-label">Clear Data</span>
+              </button>
+            </form>
+            <button id="themeToggleBtn" class="theme-toggle icon-btn" type="button" aria-label="Toggle theme">
+              <i class="fa-solid fa-sun"></i>
+            </button>
+            <a class="icon-btn" href="{{ url_for('settings_page') }}" aria-label="Open settings">
+              <i class="fa-solid fa-user-circle"></i>
+            </a>
+          </div>
+        </header>
+
+        <section id="content" class="content">
+          {% block content %}{% endblock %}
+        </section>
+      </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <div id="loadingOverlay" class="loading-overlay hidden" aria-hidden="true">
+      <div class="spinner" role="status"></div>
+      <div class="loading-text">Processing…</div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    {% block scripts %}{% endblock %}
+    <script>
+      const msgs = {{ get_flashed_messages(with_categories=true) | tojson }};
+      msgs.forEach(([cat, msg]) => showToast(cat || "info", msg));
+    </script>
+  </body>
+</html>
+

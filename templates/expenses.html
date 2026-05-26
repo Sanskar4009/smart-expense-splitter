@@ -1,0 +1,190 @@
+{% extends "layout_app.html" %}
+
+{% block page_title %}Add Expense{% endblock %}
+
+{% block content %}
+  <div class="panel panel-glass">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Add Expense</div>
+        <div class="panel-subtitle">Split equally or set a custom share per member.</div>
+      </div>
+      <div class="chip">
+        <i class="fa-solid fa-shuffle"></i> Auto-balances
+      </div>
+    </div>
+
+    <div class="panel-body">
+      {% if members|length < 2 %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="fa-solid fa-circle-info"></i></div>
+          <div>
+            Add at least 2 members first.
+            <a href="{{ url_for('members_page') }}" class="link">Go to Members</a>
+          </div>
+        </div>
+      {% else %}
+        <form class="form-grid" method="POST" action="{{ url_for('expenses_add') }}" data-loading="true">
+          <label class="field">
+            <span>Expense Title</span>
+            <input name="title" type="text" placeholder="Dinner at Cafe" required />
+          </label>
+
+          <label class="field">
+            <span>Category</span>
+            <select name="category" required>
+              <option value="" disabled selected>Select category</option>
+              <option>Food</option>
+              <option>Travel</option>
+              <option>Shopping</option>
+              <option>Utilities</option>
+              <option>Entertainment</option>
+              <option>Other</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Total Amount (₹)</span>
+            <input id="totalAmount" name="total_amount" type="number" step="0.01" min="0" placeholder="0.00" required />
+          </label>
+
+          <label class="field">
+            <span>Payer</span>
+            <select name="payer_member_id" id="payerSelect" required>
+              {% for m in members %}
+                <option value="{{ m.id }}">{{ m.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <div class="field full">
+            <span>Split Type</span>
+            <div class="segmented" role="radiogroup" aria-label="Split type">
+              <label class="seg-item">
+                <input type="radio" name="split_type" value="equal" checked />
+                <span>Equal</span>
+              </label>
+              <label class="seg-item">
+                <input type="radio" name="split_type" value="custom" />
+                <span>Custom</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel panel-soft full">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Shares</div>
+                <div class="panel-subtitle">Amounts each member is responsible for.</div>
+              </div>
+              <div class="chip chip-subtle">
+                <i class="fa-solid fa-scale-balanced"></i>
+                Sum must match total
+              </div>
+            </div>
+
+            <div class="panel-body shares-grid">
+              {% for m in members %}
+                <div class="share-row">
+                  <div class="share-name">
+                    <div class="mini-avatar" data-name="{{ m.name }}"></div>
+                    <div>
+                      <div class="share-label">{{ m.name }}</div>
+                      <div class="share-hint muted" id="shareHint_{{ m.id }}"></div>
+                    </div>
+                  </div>
+                  <div class="share-input">
+                    <input
+                      name="share_{{ m.id }}"
+                      class="shareAmountInput"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value="0"
+                      required
+                      disabled
+                      aria-disabled="true"
+                    />
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <label class="field full">
+            <span>Notes (Optional)</span>
+            <input name="notes" type="text" placeholder="Any context for future reference" />
+          </label>
+
+          <div class="form-actions full">
+            <button class="btn btn-primary" type="submit">
+              <i class="fa-solid fa-plus"></i> Add Expense
+            </button>
+            <a class="btn btn-ghost" href="{{ url_for('optimization_page') }}">
+              Optimize cash flow
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel panel-glass mt-18">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Recent Expenses</div>
+        <div class="panel-subtitle">Latest bills added to your group.</div>
+      </div>
+      <div class="chip">
+        <i class="fa-solid fa-clock"></i> Live
+      </div>
+    </div>
+    <div class="panel-body">
+      {% if expenses|length == 0 %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="fa-solid fa-receipt"></i></div>
+          <div>No expenses yet. Add one to see history.</div>
+        </div>
+      {% else %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Payer</th>
+                <th class="right">Total</th>
+                <th>Date</th>
+                <th class="right action-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in expenses %}
+                <tr>
+                  <td>{{ e.title }}</td>
+                  <td><span class="badge badge-info">{{ e.category }}</span></td>
+                  <td>{{ e.payer_name }}</td>
+                  <td class="right">₹ {{ '%.2f'|format(e.total_amount) }}</td>
+                  <td>{{ e.created_at[:10] }}</td>
+                  <td class="right action-col">
+                    <form method="POST" action="{{ url_for('expenses_remove', expense_id=e.id) }}" data-loading="true">
+                      <button class="btn btn-danger" type="submit">
+                        <i class="fa-solid fa-trash"></i> Delete
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/expenses.js"></script>
+{% endblock %}
+

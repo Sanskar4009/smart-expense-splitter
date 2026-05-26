@@ -1,0 +1,36 @@
+{% extends "layout_public.html" %}
+
+{% block content %}
+  <div class="auth">
+    <div class="auth-header">
+      <div class="auth-icon">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h2>Login</h2>
+      <p>Welcome back. Let’s minimize your cash flow.</p>
+    </div>
+
+    <form class="auth-form" method="POST" action="{{ url_for('login_post') }}">
+      <label class="field">
+        <span>Email</span>
+        <input name="email" type="email" placeholder="you@company.com" required />
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input name="password" type="password" placeholder="••••••••" required />
+      </label>
+
+      <button class="btn btn-primary" type="submit" data-loading>
+        <i class="fa-solid fa-right-to-bracket"></i>
+        Login
+      </button>
+
+      <div class="auth-footer">
+        <span>New to Smart Splitter?</span>
+        <a href="{{ url_for('signup') }}">Create account</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

@@ -1,0 +1,96 @@
+{% extends "layout_app.html" %}
+
+{% block page_title %}Cash Flow Optimization{% endblock %}
+
+{% block content %}
+  <div class="grid grid-2">
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Debt Graph</div>
+          <div class="panel-subtitle">Active debts (not yet optimized)</div>
+        </div>
+        <div class="chip chip-subtle">
+          <i class="fa-solid fa-project-diagram"></i> Graph + Greedy
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="graph-wrap">
+          <svg id="debtGraphSvg" class="graph-svg" viewBox="0 0 900 420" aria-label="Debt graph"></svg>
+          {% if edges|length == 0 %}
+            <div class="graph-empty">
+              <div class="empty-icon"><i class="fa-solid fa-bolt"></i></div>
+              <div>No active debts. Add expenses to generate a graph.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Run Optimizer</div>
+          <div class="panel-subtitle">Minimize the number of transfers</div>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="callout">
+          <div class="callout-title"><i class="fa-solid fa-lightbulb"></i> How it works</div>
+          <div class="callout-text">
+            We net all debts into per-member balances, then greedily match the biggest debtor with the biggest creditor.
+            This reduces redundant intermediate payments.
+          </div>
+        </div>
+
+        <div class="actions-stack">
+          <button id="optimizeBtn" class="btn btn-primary" type="button" data-loading-click>
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Optimize Cash Flow
+          </button>
+          <a class="btn btn-ghost" href="{{ url_for('transactions_page') }}">
+            View transactions <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="mt-18">
+          <div class="panel-subtitle">Optimized transfers (after run)</div>
+          <div id="optimizedTransfers" class="optimized-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-glass mt-18">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Algorithm Complexity</div>
+        <div class="panel-subtitle">DSA notes for evaluation</div>
+      </div>
+      <div class="chip">
+        <i class="fa-solid fa-code"></i> Big-O
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="code-note">
+        <div><span class="code-k">Time</span>: <span>O(n_debts + n_members log n_members)</span></div>
+        <div><span class="code-k">Space</span>: <span>O(n_members)</span></div>
+      </div>
+      <p class="muted mt-12">
+        Netting turns edges into balances. Sorting places largest debtors/creditors first.
+        The greedy loop moves pointers forward, so it runs in linear time after sorting.
+      </p>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.__OPTIMIZE_DATA__ = {
+      members: {{ members | tojson }},
+      edges: {{ edges | tojson }}
+    };
+  </script>
+  <script src="/static/js/algorithm.js"></script>
+{% endblock %}
+

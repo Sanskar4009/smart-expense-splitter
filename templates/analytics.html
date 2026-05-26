@@ -1,0 +1,175 @@
+{% extends "layout_app.html" %}
+
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+  <div class="grid grid-2">
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Spending by Category</div>
+          <div class="panel-subtitle">Distribution of your recorded expenses</div>
+        </div>
+        <div class="chip">
+          <i class="fa-solid fa-chart-pie"></i> Pie
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="chart-wrap">
+          <canvas id="categoryPie" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-glass">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Monthly Trend</div>
+          <div class="panel-subtitle">Total expenses for last 6 months</div>
+        </div>
+        <div class="chip">
+          <i class="fa-solid fa-chart-line"></i> Trend
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="chart-wrap">
+          <canvas id="monthlyLine" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-3 mt-18">
+    <div class="insight-card">
+      <div class="insight-head">
+        <i class="fa-solid fa-arrow-down"></i>
+        <span>Top Spender</span>
+      </div>
+      {% if insights.top_spenders|length > 0 %}
+        <div class="insight-value">{{ insights.top_spenders[0].member }}</div>
+        <div class="insight-sub">₹ {{ insights.top_spenders[0].amount }} owed out</div>
+      {% else %}
+        <div class="insight-value">—</div>
+        <div class="insight-sub">Add expenses to see insights.</div>
+      {% endif %}
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-head">
+        <i class="fa-solid fa-arrow-up"></i>
+        <span>Top Receiver</span>
+      </div>
+      {% if insights.top_receivers|length > 0 %}
+        <div class="insight-value">{{ insights.top_receivers[0].member }}</div>
+        <div class="insight-sub">₹ {{ insights.top_receivers[0].amount }} receiving</div>
+      {% else %}
+        <div class="insight-value">—</div>
+        <div class="insight-sub">Add expenses to see insights.</div>
+      {% endif %}
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-head">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Optimization</span>
+      </div>
+      <div class="insight-value">Graph + Greedy</div>
+      <div class="insight-sub">Minimize transfers after you add expenses.</div>
+      <a class="btn btn-ghost mt-12" href="{{ url_for('optimization_page') }}">
+        Run optimizer <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      const catLabels = {{ categories | tojson }};
+      const catTotals = {{ category_totals | tojson }};
+
+      const trendLabels = {{ trend_months | tojson }};
+      const trendTotals = {{ trend_totals | tojson }};
+
+      const pieCanvas = document.getElementById("categoryPie");
+      if (pieCanvas) {
+        const ctx = pieCanvas.getContext("2d");
+        new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: catLabels,
+            datasets: [
+              {
+                data: catTotals,
+                backgroundColor: [
+                  "rgba(99, 102, 241, 0.55)",
+                  "rgba(16, 185, 129, 0.55)",
+                  "rgba(59, 130, 246, 0.55)",
+                  "rgba(236, 72, 153, 0.55)",
+                  "rgba(245, 158, 11, 0.55)",
+                  "rgba(148, 163, 184, 0.55)",
+                ],
+                borderColor: "rgba(255,255,255,0.4)",
+                borderWidth: 1,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { color: "#9aa7b2" },
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `₹ ${Number(ctx.raw).toFixed(2)}`,
+                },
+              },
+            },
+          },
+        });
+      }
+
+      const lineCanvas = document.getElementById("monthlyLine");
+      if (lineCanvas) {
+        const ctx = lineCanvas.getContext("2d");
+        new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: trendLabels,
+            datasets: [
+              {
+                label: "Expenses",
+                data: trendTotals,
+                borderColor: "rgba(99, 102, 241, 0.9)",
+                backgroundColor: "rgba(99, 102, 241, 0.2)",
+                tension: 0.35,
+                fill: true,
+                pointRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { labels: { color: "#9aa7b2" } },
+            },
+            scales: {
+              x: { ticks: { color: "#9aa7b2" }, grid: { display: false } },
+              y: {
+                ticks: {
+                  color: "#9aa7b2",
+                  callback: (v) => `₹ ${v}`,
+                },
+                grid: { color: "rgba(255,255,255,0.06)" },
+              },
+            },
+          },
+        });
+      }
+    })();
+  </script>
+{% endblock %}
+

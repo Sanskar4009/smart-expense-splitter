@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Expense Splitter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/animations.css" />
+    <link rel="stylesheet" href="/static/css/responsive.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  </head>
+  <body class="public-body theme-light">
+    <div class="public-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="public-shell">
+      <header class="public-header">
+        <div class="brand">
+          <div class="brand-badge">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">Smart Splitter</div>
+            <div class="brand-tag">Cash Flow Minimizer</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="public-card glass">
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="public-footer">
+        <span>Fintech-inspired demo app</span>
+      </footer>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <div id="loadingOverlay" class="loading-overlay hidden" aria-hidden="true">
+      <div class="spinner" role="status"></div>
+      <div class="loading-text">Working…</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script>
+      // Render server flashed messages as toasts.
+      const msgs = {{ get_flashed_messages(with_categories=true) | tojson }};
+      msgs.forEach(([cat, msg]) => showToast(cat || "info", msg));
+    </script>
+  </body>
+</html>
+
